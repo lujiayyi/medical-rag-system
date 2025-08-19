@@ -1,0 +1,13 @@
+{
+  "total_files": 68830,
+  "processed_files": 33956,
+  "error_files": 34874,
+  "total_chunks": 198578,
+  "error_file_list": [],
+  "processing_time": "2025-08-18T15:36:54.085301",
+  "use_model": false,
+  "model_path": "/root/autodl-tmp/models/Qwen3-14B",
+  "average_chunks_per_file": 5.84809753799034,
+  "max_workers": 2,
+  "batch_size": 100
+}

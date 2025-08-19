@@ -1,0 +1,9 @@
+{
+  "original_count": 198578,
+  "duplicate_removed": 3989,
+  "low_quality_removed": 15959,
+  "short_content_removed": 1426,
+  "non_medical_removed": 97564,
+  "final_count": 79640,
+  "medical_relevance_improved": 0
+}

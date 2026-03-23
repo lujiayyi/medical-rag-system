@@ -4,6 +4,32 @@
 
 本项目实现了一个面向医疗领域的RAG（Retrieval-Augmented Generation）智能问答系统，结合了向量检索、BM25稀疏检索、查询优化、文档重排序和多轮对话反馈机制，能够为用户提供高质量的医学知识问答服务。
 
+## 效果演示
+
+### 系统架构图
+
+<p align="center">
+  <img src="demo_img/system.png" alt="医疗RAG系统架构图" width="85%">
+</p>
+
+### 首页展示
+
+<p align="center">
+  <img src="demo_img/mainpage.png" alt="系统首页" width="85%">
+</p>
+
+### 用户对话示例
+
+<p align="center">
+  <img src="demo_img/test.png" alt="用户对话示例" width="85%">
+</p>
+
+### 用户反馈机制
+
+<p align="center">
+  <img src="demo_img/feedback.png" alt="用户反馈机制" width="85%">
+</p>
+
 ## 数据集说明
 
 本项目所用医学原始数据集因涉及版权问题，暂不公开。如需测试请自备医学相关markdown文档。

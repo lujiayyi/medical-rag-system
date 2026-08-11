@@ -1,12 +1,33 @@
-streamlit
-pymilvus
-sentence-transformers
-transformers
-torch
-accelerate
-rank_bm25
-scikit-learn
+# 核心框架
+streamlit>=1.28.0
+torch>=2.0.0
+transformers>=4.30.0
+sentence-transformers>=2.2.0
+
+# 向量数据库
+pymilvus>=2.3.0
+
+# 检索和搜索
+rank_bm25>=0.2.2
+scikit-learn>=1.3.0
+
+# 数据处理
 numpy>=1.20.0
-tqdm
-beautifulsoup4
-markdown
+pandas>=2.0.0
+tqdm>=4.64.0
+
+# 中文处理
+jieba>=0.42.1
+
+# 文本预处理
+beautifulsoup4>=4.12.0
+markdown>=3.4.0
+
+# 加速和优化
+accelerate>=0.20.0
+
+# 开发和调试
+pytest>=7.4.0
+
+# 生成模型支持
+qwen-vl>=1.0.0

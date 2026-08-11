@@ -18,6 +18,7 @@ milvus_lite_data.db
 *.log
 *.tmp
 .DS_Store
+._*
 .env
 milvus_lite_medical_fixed.db
 venv/

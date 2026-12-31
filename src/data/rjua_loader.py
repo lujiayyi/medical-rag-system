@@ -5,13 +5,18 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import subprocess
+import tempfile
+import urllib.request
+import zipfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
 RJUA_REPO_URL = "https://github.com/alipay/RJU_Ant_QA.git"
+RJUA_ARCHIVE_URL = "https://github.com/alipay/RJU_Ant_QA/archive/refs/heads/main.zip"
 
 
 @dataclass
@@ -67,18 +72,63 @@ def _read_json_or_jsonl(file_path: Path) -> List[Dict]:
     return records
 
 
-def download_rjua_qa(target_dir: Path, repo_url: str = RJUA_REPO_URL) -> Path:
-    """Clone alipay/RJU_Ant_QA into target_dir if not already present."""
+def download_rjua_qa(
+    target_dir: Path,
+    repo_url: str = RJUA_REPO_URL,
+    archive_url: str = RJUA_ARCHIVE_URL,
+) -> Path:
+    """Download alipay/RJU_Ant_QA safely into target_dir (Google Drive FUSE friendly).
+
+    Avoids running `git clone` directly onto Google Drive FUSE mounts, which often
+    fail with exit code 128 on `.git` locks or existing directories.
+    """
     target_dir = Path(target_dir)
     if target_dir.exists() and any(target_dir.rglob("*train*.json*")):
         return target_dir
-    target_dir.parent.mkdir(parents=True, exist_ok=True)
-    if target_dir.exists() and not any(target_dir.iterdir()):
-        target_dir.rmdir()
-    subprocess.run(
-        ["git", "clone", "--depth", "1", repo_url, str(target_dir)],
-        check=True,
-    )
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        extracted_root: Optional[Path] = None
+
+        # Strategy 1: download GitHub main.zip (no git/.git FUSE issues)
+        try:
+            zip_path = tmp_path / "rjua_main.zip"
+            urllib.request.urlretrieve(archive_url, zip_path)
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                zf.extractall(tmp_path / "extracted")
+            subdirs = [p for p in (tmp_path / "extracted").iterdir() if p.is_dir()]
+            extracted_root = subdirs[0] if subdirs else (tmp_path / "extracted")
+        except Exception:
+            # Strategy 2: fallback to shallow git clone in local /tmp, then copy files
+            clone_dir = tmp_path / "cloned"
+            subprocess.run(
+                ["git", "clone", "--depth", "1", repo_url, str(clone_dir)],
+                check=True,
+            )
+            extracted_root = clone_dir
+
+        # Also unpack any nested .zip files inside the repo if present
+        for nested_zip in list(extracted_root.rglob("*.zip")):
+            try:
+                with zipfile.ZipFile(nested_zip, "r") as zf:
+                    zf.extractall(nested_zip.parent)
+            except Exception:
+                pass
+
+        # Copy all non-.git files cleanly into target_dir
+        for item in extracted_root.rglob("*"):
+            if ".git" in item.parts:
+                continue
+            rel = item.relative_to(extracted_root)
+            dest = target_dir / rel
+            if item.is_dir():
+                dest.mkdir(parents=True, exist_ok=True)
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(item, dest)
+
     return target_dir
 
 

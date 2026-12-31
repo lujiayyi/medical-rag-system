@@ -1,310 +1,64 @@
-# 医疗智能问答RAG系统
+# Medical RAG v2: RJUA-QA 三范式临床评测平台
 
-一个专为医疗领域设计的端到端智能问答系统，基于检索增强生成（RAG）技术，能够理解用户医学咨询并生成专业、准确的答案。
+本项目在权威中文泌尿外科临床推理数据集 **RJUA-QA**（上海仁济医院 × 蚂蚁集团，[`alipay/RJU_Ant_QA`](https://github.com/alipay/RJU_Ant_QA)）上，使用同一套本地量化生成模型（默认 `Qwen/Qwen3-8B` 4-bit，兼容 `Qwen/Qwen3.5-9B`，适配 **Google Colab T4 16GB**），对三种代表性知识增强范式进行统一对照评测：
 
-## ✨ 核心功能
-
-- 🤖 **智能问答**：不仅检索相关文档，更能生成连贯、专业的医学答案
-- 🏥 **医疗领域专精**：针对中文医疗查询和知识库深度优化
-- 🔍 **混合检索架构**：向量检索 + BM25检索，确保召回的全面性和准确性
-- 🧠 **高级查询理解**：意图识别、医学术语标准化、同义词映射
-- 📊 **智能重排序**：基于语义相关性对检索结果进行二次排序
-- 📝 **用户反馈系统**：收集用户评价，持续优化系统性能
-- 🚀 **高性能架构**：支持大规模医疗知识库，响应速度1-3秒
-- 🖥️ **多模式交互**：Web界面 + 命令行 + API接口
-
-## 效果演示
-
-### 系统架构图
-
-<p align="center">
-  <img src="demo_img/system.png" alt="医疗RAG系统架构图" width="85%">
-</p>
-
-### 首页展示
-
-<p align="center">
-  <img src="demo_img/mainpage.png" alt="系统首页" width="85%">
-</p>
-
-### 用户对话示例
-
-<p align="center">
-  <img src="demo_img/test.png" alt="用户对话示例" width="85%">
-</p>
-
-### 用户反馈机制
-
-<p align="center">
-  <img src="demo_img/feedback.png" alt="用户反馈机制" width="85%">
-</p>
-
-## 🏗️ 项目架构
-
-```
-medical-rag-system/
-├── main.py                     # 程序入口和CLI测试
-├── requirements.txt            # 依赖管理
-├── config/                     # 配置管理
-│   ├── __init__.py
-│   └── settings.py            # 系统配置
-├── core/                      # 核心功能模块
-│   ├── __init__.py
-│   ├── text_processor.py      # 中文文本处理
-│   ├── enhancers/            # 查询增强模块
-│   │   ├── __init__.py
-│   │   └── query_enhancer.py    # 高级查询增强器
-│   ├── retrievers/           # 检索器模块
-│   │   ├── __init__.py
-│   │   ├── vector_retriever.py    # 向量检索
-│   │   ├── bm25_retriever.py      # BM25检索
-│   │   └── hybrid_retriever.py    # 混合检索
-│   ├── rankers/              # 重排序模块
-│   │   ├── __init__.py
-│   │   └── document_reranker.py
-│   ├── generators/           # 答案生成模块
-│   │   ├── __init__.py
-│   │   └── answer_generator.py    # 医学答案生成器
-│   └── feedback/            # 反馈管理模块
-│       ├── __init__.py
-│       └── feedback_manager.py   # 用户反馈管理
-├── services/                  # 服务层
-│   ├── __init__.py
-│   └── rag_service.py        # RAG主服务
-├── frontend/                 # Web界面
-│   ├── __init__.py
-│   ├── streamlit_app.py      # Streamlit应用
-│   └── components/          # UI组件
-│       ├── __init__.py
-│       ├── search_interface.py
-│       ├── config_panel.py
-│       ├── results_display.py
-│       └── system_info.py
-├── utils/                    # 工具模块
-│   ├── __init__.py
-│   ├── logging_config.py     # 日志配置
-│   └── device_utils.py       # 设备工具
-├── data/                     # 数据目录
-│   └── cleaned/             # 清洗后的数据
-├── data_preprocess/         # 数据预处理脚本
-└── test_imports.py          # 导入测试
-```
-
-## 🚀 快速开始
-
-### 1. 环境准备
-
-```bash
-# 克隆项目
-git clone <repository_url>
-cd medical-rag-system
-
-# 创建虚拟环境
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# 或 venv\Scripts\activate  # Windows
-
-# 安装依赖
-pip install -r requirements.txt
-```
-
-### 2. 数据准备
-
-确保您的医疗数据文件位于正确位置：
-- 清洗后的数据：`data/cleaned/cleaned_data.json`
-- 向量数据库：`milvus_lite_medical_fixed.db`
-
-### 3. 运行系统
-
-**命令行模式（测试和调试）：**
-```bash
-python main.py --mode cli
-```
-
-**Web界面模式：**
-```bash
-python main.py --mode web
-# 或直接运行
-streamlit run frontend/streamlit_app.py
-```
-
-## 📦 核心依赖
-
-### 必需依赖
-- **streamlit**: Web界面框架
-- **torch**: 深度学习框架
-- **transformers**: 预训练模型
-- **sentence-transformers**: 句子嵌入模型
-- **pymilvus**: 向量数据库客户端
-- **rank_bm25**: BM25检索实现
-- **jieba**: 中文分词
-- **numpy**: 数值计算
-- **scikit-learn**: 机器学习工具
-
-### 可选依赖
-- **beautifulsoup4**: HTML解析（数据预处理）
-- **markdown**: Markdown文档处理
-- **pandas**: 数据分析
-- **pytest**: 单元测试
-
-## ⚙️ 配置说明
-
-系统配置在 `config/settings.py` 中定义：
-
-```python
-# 主要配置项
-class SearchConfig:
-    vector_weight: float = 0.7    # 向量检索权重
-    bm25_weight: float = 0.3      # BM25检索权重
-    top_k: int = 10               # 最终返回结果数
-    rerank_top_k: int = 50        # 重排序候选数
-```
-
-## 🔧 使用方法
-
-### 🖥️ Web界面（推荐）
-```bash
-# 启动Web应用
-python main.py --mode web
-# 或直接运行
-streamlit run frontend/streamlit_app.py
-```
-在浏览器中访问 `http://localhost:8501`，享受友好的图形界面。
-
-### 💻 命令行模式
-```bash
-# 交互式问答
-python main.py --mode cli
-```
-支持预设测试和实时问答交互。
-
-### 🔗 API调用
-```python
-from services.rag_service import MedicalRAGService
-from config.settings import get_default_config
-
-# 初始化服务
-config = get_default_config()
-rag_service = MedicalRAGService(config)
-
-if rag_service.initialize():
-    # 智能问答（推荐）
-    result = rag_service.search(
-        "白血病如何治疗？",
-        generate_answer=True,
-        return_details=True
-    )
-
-    print(f"答案: {result['answer']}")
-    print(f"置信度: {result['confidence']}")
-    print(f"参考文献数: {len(result['sources'])}")
-
-    # 提交用户反馈
-    rag_service.update_feedback(
-        result["feedback_id"],
-        user_rating=5,        # 整体评分 1-5
-        relevance_rating=4,   # 相关性评分
-        accuracy_rating=5     # 准确性评分
-    )
-```
-
-## 🎯 系统特性
-
-### 智能问答能力
-- **理解用户意图**：自动识别症状咨询、诊断查询、治疗方案、预防措施等不同意图
-- **医学术语标准化**：自动将口语化描述转换为标准医学术语
-- **上下文生成**：基于检索到的权威文献生成连贯、专业的回答
-- **置信度评估**：为每个答案提供可信度评分
-
-### 性能指标
-- **响应速度**：单次问答1-3秒内完成
-- **准确性**：混合检索 + 重排序确保高召回率和精确度
-- **扩展性**：支持10万+医疗文档的大规模知识库
-- **用户满意度**：通过反馈系统持续优化
-
-### 技术优势
-- **容错机制**：组件故障时自动降级，确保系统稳定运行
-- **资源优化**：智能GPU/CPU调度，支持多种硬件环境
-- **实时监控**：性能统计和反馈分析，支持系统调优
-
-## 🛠️ 开发和调试
-
-### 运行测试
-```bash
-python test_imports.py  # 检查导入
-pytest                  # 运行单元测试（如果有）
-```
-
-### 调试模式
-系统包含详细的日志记录，可以通过配置调整日志级别：
-```python
-config.log_level = "DEBUG"
-```
-
-## 💬 使用示例
-
-### 典型问答场景
-
-**用户**: "最近总是感觉胸口闷，是心脏病吗？"
-
-**系统处理流程**:
-1. **意图识别**: 症状咨询
-2. **查询增强**: "胸口闷" → "胸闷、心悸、心脏疾病"
-3. **混合检索**: 从知识库检索相关文献
-4. **智能生成**: 基于权威文献生成专业回答
-
-**系统回答**:
-> 胸闷可能由多种原因引起，包括心脏疾病、呼吸系统疾病、焦虑等。根据医学文献，心脏病确实是胸闷的重要原因之一，特别是冠心病、心律失常等。
->
-> 建议您：
-> 1. 如症状持续或加重，及时就医进行心电图、心脏彩超等检查
-> 2. 注意观察是否伴有胸痛、气短、心悸等症状
-> 3. 避免剧烈运动，保持心情平和
->
-> *本回答基于3篇相关医学文献，置信度：85%*
-
-## 📊 数据格式
-
-系统支持的医学文档格式：
-```json
-[
-    {
-        "id": "med_001",
-        "title": "冠心病的诊断与治疗指南",
-        "content": "详细的医学内容...",
-        "abstract": "本文介绍了冠心病的最新诊疗标准",
-        "medical_relevance_score": 0.92,
-        "category": "心血管疾病",
-        "keywords": ["冠心病", "心电图", "介入治疗"]
-    }
-]
-```
-
-## 🤝 贡献指南
-
-1. Fork 项目
-2. 创建特性分支：`git checkout -b feature/AmazingFeature`
-3. 提交更改：`git commit -m 'Add some AmazingFeature'`
-4. 推送到分支：`git push origin feature/AmazingFeature`
-5. 打开 Pull Request
-
-## 📄 许可证
-
-本项目采用 MIT 许可证。详细信息请查看 [LICENSE](LICENSE) 文件。
-
-## ⚠️ 注意事项
-
-- 本系统专为医疗领域设计，请确保数据的隐私性和合规性
-- 首次运行可能需要下载预训练模型，请确保网络连接稳定
-- 建议在具有足够内存（8GB+）的环境中运行
-- 向量数据库文件较大，请确保有足够的存储空间
-
-## 🆘 问题反馈
-
-如果您遇到问题或有改进建议，请：
-1. 查看现有的 Issues
-2. 创建新的 Issue 并提供详细信息
-3. 或通过邮件联系开发团队
+1. **Classic Hybrid RAG**（`src/engines/hybrid_rag.py`）
+   - `BAAI/bge-m3` 稠密向量检索（FAISS）+ `BM25` 词法检索 + `RRF` 融合 + `BAAI/bge-reranker-v2-m3` 精排。
+2. **LLM Wiki**（`src/engines/llm_wiki.py`，Karpathy 范式）
+   - 离线由 LLM 将原始临床证据增量编译为持久化、双向链接的 Markdown Wiki（`index.md`、`diseases/*.md`、`sources/*.md`、`log.md`）；查询时由 Agent 浏览目录并沿 `[[wikilinks]]` 导航推理。
+3. **SAG2**（`src/engines/sag2.py`，无向量多跳 RAG）
+   - **零 Embedding、零向量库、零离线模型调用**：构建轻量 SQLite 词法倒排索引（隐式 passage-term 超图）；查询时通过轻量决策打分器（Cross-Encoder 概率门控）与高 IDF 医学术语动态激活进行迭代多跳检索。
 
 ---
-*本系统仅供研究和学习使用，不应用于实际医疗诊断或治疗建议。*
+
+## 目录结构
+
+```text
+medical-rag-system/
+├── notebooks/
+│   └── colab_rjua_benchmark.ipynb   # Google Colab T4 一键运行与可视化 Notebook
+├── src/
+│   ├── config.py                    # 统一配置（支持持久化到 Google Drive）
+│   ├── data/
+│   │   └── rjua_loader.py           # 自动拉取 RJUA-QA 并构建去重统一知识库
+│   ├── models/
+│   │   ├── llm.py                   # 4-bit Qwen2.5-7B 本地加载器 + Token/延迟统计
+│   │   └── retrievers_models.py     # BGE-M3 Embedder & BGE-Reranker Decision Scorer
+│   ├── engines/
+│   │   ├── base.py                  # 统一引擎接口与临床三段式 Prompt/解析器
+│   │   ├── hybrid_rag.py            # 引擎 1：Classic Hybrid RAG
+│   │   ├── llm_wiki.py              # 引擎 2：LLM Wiki
+│   │   └── sag2.py                  # 引擎 3：SAG2 无向量多跳 RAG
+│   └── evaluation/
+│       ├── metrics.py               # Disease F1 / Advice F1 / Context Recall & MRR / 成本统计
+│       └── benchmark.py             # 支持断点续跑的三引擎评测主程序
+└── tests/
+    └── test_pipeline.py             # 本地 CPU 端到端自动化测试（Mock 模型）
+```
+
+---
+
+## 快速开始
+
+### 方式 A：Google Colab GPU 运行（推荐）
+直接打开 [`notebooks/colab_rjua_benchmark.ipynb`](notebooks/colab_rjua_benchmark.ipynb)，选择 **T4 GPU** 运行时，按顺序执行单元格即可完成：
+- 挂载 Google Drive（索引、编译好的 Markdown Wiki 与评测结果自动断点续跑持久化）
+- 自动下载 `alipay/RJU_Ant_QA`
+- 分别建库并跑通 Hybrid RAG / SAG2 / LLM Wiki 三方对照评测
+- 自动生成 `summary.csv`、`summary.md` 与 `comparison.png`
+
+### 方式 B：命令行运行
+```bash
+pip install -r requirements.txt
+
+# GPU 评测（默认先测 50 条）
+python -m src.evaluation.benchmark \
+  --engines hybrid_rag sag2 llm_wiki \
+  --limit 50 \
+  --base-dir ./runs/rjua_exp1
+```
+
+### 本地 CPU 冒烟测试
+```bash
+pytest -v
+```

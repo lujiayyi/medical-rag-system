@@ -1,30 +1,26 @@
-# Python 相关
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# 大文件
-data
-data/cleaned/cleaned_data.json
-data/processed_data.json
-hf_cache
-milvus_data/medical_rag.db
-milvus_lite_medical_fixed.db.lock
-# 数据库文件
-milvus_lite_data.db
-./model_cache
-# 其他常见忽略
-*.log
-*.tmp
-.DS_Store
-._*
-.env
-milvus_lite_medical_fixed.db
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
 venv/
-*.swp
 
-# HuggingFace 缓存目录
-hf_cache/
-data/cleaned/cleaned_data.json
-*.db.lock
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Data, indexes, and benchmark artifacts
+data/rjua_qa/
+data/corpus/
+artifacts/
+results/
+*.db
+*.faiss
+*.index
+
+# HuggingFace cache
+model_cache/
+.cache/
